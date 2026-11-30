@@ -6,3 +6,5 @@ __pycache__/
 .coverage
 coverage.xml
 htmlcov/
+# Home Assistant's test harness writes its config here (e.g. default blueprints).
+tests/testing_config/
