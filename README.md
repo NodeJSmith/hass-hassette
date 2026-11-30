@@ -141,11 +141,14 @@ suggests is used when the entity is first created.
   one the running instance stops declaring is removed, as is the instance's device once it declares
   nothing. Declare it again and it comes back with the entity id, name and area it had.
 - They're available only while the instance is running. A stopped or failed instance keeps its
-  entities, unavailable.
+  entities, unavailable. The app can also mark a single entity unavailable, until it sets a value again.
 - A switch shows the state the app set. Turning it on or off asks the app to change it.
+- An icon the app declares is shown unless you set one for the entity in Home Assistant. An entity
+  the app declares as `config` or `diagnostic` is listed under Configuration or Diagnostic on its
+  device page; a change to that applies after the integration reloads.
 - Attributes the app sets appear on the entity, except names Home Assistant sets itself, such as
   `device_class`, `icon`, `friendly_name`, or a sensor's `state_class` and `last_reset`. Those are
-  left out with a warning in the log; declare the sensor's classes, unit and options instead.
+  left out with a warning in the log; declare the icon and the sensor's classes, unit and options instead.
 - When an instance leaves hassette's config, its device can be deleted the same way as a removed app's.
   If hassette stops listing the instance at all, Home Assistant shows its entities as no longer provided.
 

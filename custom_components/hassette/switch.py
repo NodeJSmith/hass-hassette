@@ -59,7 +59,7 @@ class HassetteDeclaredSwitch(HassetteDeclaredEntity, SwitchEntity):
         declared = self.declared
         if declared is None or declared.value is None:
             return None
-        # hassette only accepts a bool for a switch's value.
+        # hassette sends a bool for a switch's value whenever it isn't None.
         return declared.value is True
 
     async def async_turn_on(self, **kwargs: Any) -> None:
