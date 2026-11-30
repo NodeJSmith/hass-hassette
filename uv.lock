@@ -1218,7 +1218,7 @@ dev = [
 ]
 test = [
     { name = "aiohasupervisor", specifier = "==0.8.1" },
-    { name = "hassette-client", specifier = "==0.67.0" },
+    { name = "hassette-client", specifier = "==0.68.0" },
     { name = "pytest-cov", specifier = ">=7.0.0" },
     { name = "pytest-homeassistant", specifier = "==2026.11.3" },
 ]
@@ -1253,28 +1253,28 @@ wheels = [
 
 [[package]]
 name = "hassette-client"
-version = "0.67.0"
+version = "0.68.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
     { name = "hassette-wire" },
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/6a/4b/aa07797a14c782c946dcfb37421c7fe19f7b8517d674a18f30f6f5140aa4/hassette_client-0.67.0.tar.gz", hash = "sha256:ab603c5f4d4a47c15a728c27a9a2494537a358d47b2614226af996fdd7e573ef", size = 24886, upload-time = "2026-11-27T22:19:42.858Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ff/9a/b35b3c8c1d89c4febada896b9c474d530ace394725b89e5e2997e3d15d24/hassette_client-0.68.0.tar.gz", hash = "sha256:0c7bfeda82096bfc177656102699fffce91c377c7ebd96476a58502b1332b0ca", size = 24888, upload-time = "2026-11-30T18:10:49.266Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b0/ae/b842aec9b57cf4b1181ecd91e04ec6c5ab53863d35076dc9412eff167ae3/hassette_client-0.67.0-py3-none-any.whl", hash = "sha256:9d00671c46b1ddfbd60f0437af660641ec7e5bd64a24153659b6cea3e3883751", size = 28925, upload-time = "2026-11-27T22:19:41.929Z" },
+    { url = "https://files.pythonhosted.org/packages/1c/88/f6ad42d6c34edc3e900ac0c1c7500f406b360c4d959d68b21a64bf36004d/hassette_client-0.68.0-py3-none-any.whl", hash = "sha256:2abb8eab912d68e6d490b726c22c04ed5eb3a88822ac6f3c4f65bdcb9586eca1", size = 28925, upload-time = "2026-11-30T18:10:48.322Z" },
 ]
 
 [[package]]
 name = "hassette-wire"
-version = "0.67.0"
+version = "0.68.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f0/06/07d832531bacb3b1e9dc6c06ed75cae18662a5830be86998d312d63bd4b2/hassette_wire-0.67.0.tar.gz", hash = "sha256:8eb098a857c23d8c0d7cccb0646d3d999096d9a8179565f624f72a84670738c8", size = 30854, upload-time = "2026-11-27T22:19:09.21Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a7/fe/c1c4525d636b549eef01cb3676b5b0f9201220987d2045e25493fb69a598/hassette_wire-0.68.0.tar.gz", hash = "sha256:b7ccaa96bd1fe478185e4037cc83feb5c8cc50acb1708e8be9893a94338df1e6", size = 30988, upload-time = "2026-11-30T18:09:27.758Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1f/b9/289751cb533ba55a1234108b4edee501923a9ef27e6b5b435d03a90b8f1d/hassette_wire-0.67.0-py3-none-any.whl", hash = "sha256:93ceb3e6182282c59fbe83b781909bf369494d753e38abf1a1457c44738c3933", size = 37499, upload-time = "2026-11-27T22:19:07.968Z" },
+    { url = "https://files.pythonhosted.org/packages/d4/0b/82d229ef76392a5ff6793a3733728c73eb8f1ac4dbaffa042c53a819568e/hassette_wire-0.68.0-py3-none-any.whl", hash = "sha256:3766f9c4ed465a91dd548db7c8a10d37c0029608b252f66a73ebc21cb3ad752b", size = 37654, upload-time = "2026-11-30T18:09:26.72Z" },
 ]
 
 [[package]]
