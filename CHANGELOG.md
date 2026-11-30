@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.10.0](https://github.com/NodeJSmith/hass-hassette/compare/v0.9.0...v0.10.0) (2026-11-30)
+
+### You Can Now Delete
+
+- **Binary helpers that exist only to show an app's state:** an `input_boolean` your app flips, a template binary sensor over one of your app's entities, or an `on`/`off` sensor your app writes with `self.api.set_state`. An app instance can now declare a binary sensor through `self.integration.add_binary_sensor`. (#101)
+- **Availability workarounds for declared entities:** a template entity whose `availability` template wraps one of your app's entities, or an app that writes an `unavailable` state itself. An app can now mark its declared entity unavailable with `set_unavailable()`. (#100)
+
+### Features
+
+These need hassette 0.68 or newer. An older hassette server keeps working, but it won't send binary sensors, icons, categories or availability.
+
+- **Declared binary sensors.** An app instance can declare binary sensors, which sit on the instance's device next to its other declared entities. A value of `None` shows as unknown. A value that isn't a real `True` or `False` (`"on"`, `1`) also shows as unknown and logs a warning, so a bad value is never read as "off". (#101)
+- **Declared entities can set an icon, a category and their own availability.** A declared icon shows unless you've picked one for the entity in Home Assistant, and follows the app if it changes. An entity category of `config` or `diagnostic` files the entity under Configuration or Diagnostic on the instance's device page; a changed category applies after the integration reloads. An entity the app marks unavailable stays unavailable until the app sets its next value. (#100)
+- **Diagnostics download.** The integration now has **Download diagnostics**, which reports the live-update connection to hassette: whether it's running, when it last connected and last got a message, how many updates it applied or ignored and why, and its last error, along with the last good poll and the hassette server version. The access token is redacted. Attach it when you report missing or late updates. (#97)
+
+### Bug Fixes
+
+- **A declared entity keeps its entity id after an app moves off `set_state`.** When an app that used `self.api.set_state` switches to declaring the same entity, the leftover state no longer pushes the new entity to `<id>_2`. The integration removes the leftover state, logging it at info, and registers the entity under the intended id. An id that belongs to a registered or live entity is left alone. (#95)
+
 ## [0.9.0](https://github.com/NodeJSmith/hass-hassette/compare/v0.8.0...v0.9.0) (2026-11-24)
 
 ### Breaking Changes
