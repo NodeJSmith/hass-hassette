@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.10.0](https://github.com/NodeJSmith/hass-hassette/compare/v0.9.0...v0.10.0) (2026-11-30)
+
+
+### Features
+
+* add a diagnostics download reporting the /ws stream's health ([#97](https://github.com/NodeJSmith/hass-hassette/issues/97)) ([36b2a13](https://github.com/NodeJSmith/hass-hassette/commit/36b2a136c6f4fccaaec4dce60d0177a56cb4b36f))
+* add binary sensors that app instances declare ([#101](https://github.com/NodeJSmith/hass-hassette/issues/101)) ([476685f](https://github.com/NodeJSmith/hass-hassette/commit/476685f0f8eff7f516b76d5ee0143639a886e347))
+* apply declared entities' icon, entity category and app-set availability ([#100](https://github.com/NodeJSmith/hass-hassette/issues/100)) ([e5e3a3f](https://github.com/NodeJSmith/hass-hassette/commit/e5e3a3f8a8e92fe9b28c200f22f163166d276a84))
+
+
+### Bug Fixes
+
+* let a declared entity take over a leftover set_state entity id instead of registering &lt;id&gt;_2 ([#95](https://github.com/NodeJSmith/hass-hassette/issues/95)) ([949276e](https://github.com/NodeJSmith/hass-hassette/commit/949276ee792d95f7cf7745fe0a1a1372efe40b0e))
+
 ## [0.9.0](https://github.com/NodeJSmith/hass-hassette/compare/v0.8.0...v0.9.0) (2026-11-24)
 
 ### Breaking Changes
