@@ -9,7 +9,7 @@ from collections.abc import Awaitable, Callable, Iterable
 from typing import Any
 
 from hassette_wire import AppInstance, AppSummary, DeclaredEntity, ResourceStatus
-from homeassistant.const import EntityCapabilityAttribute, EntityStateAttribute, Platform
+from homeassistant.const import EntityCapabilityAttribute, EntityCategory, EntityStateAttribute, Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -17,6 +17,7 @@ from homeassistant.helpers.device_registry import ChildDeviceInfo
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_component import DATA_INSTANCES
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.util.enum import try_parse_enum
 
 from .const import DOMAIN
 from .coordinator import (
@@ -103,6 +104,26 @@ class HassetteDeclaredEntity(CoordinatorEntity[HassetteCoordinator]):
         """The declared name as of the latest poll or push, so a rename in the app follows; else the first one seen."""
         declared = self.declared
         return self.declared_name if declared is None else declared.name
+
+    @property
+    def icon(self) -> str | None:
+        """The declared icon as of the latest poll or push; an icon the user set in the entity registry wins."""
+        declared = self.declared
+        return None if declared is None else declared.icon
+
+    @property
+    def entity_category(self) -> EntityCategory | None:
+        """The declared category, or ``None`` (with one warning) for one this Home Assistant doesn't have."""
+        declared = self.declared
+        if declared is None or declared.entity_category is None:
+            return None
+        category = try_parse_enum(EntityCategory, declared.entity_category)
+        if category is None:
+            self.warn_once(
+                f"entity_category:{declared.entity_category}",
+                f"this Home Assistant has no entity category {declared.entity_category!r}; leaving it out",
+            )
+        return category
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
