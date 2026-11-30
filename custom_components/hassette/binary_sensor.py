@@ -36,8 +36,7 @@ class HassetteDeclaredBinarySensor(HassetteDeclaredEntity, BinarySensorEntity):
         declared = self.declared
         if declared is None or declared.value is None:
             return None
-        # switch.py reads `value is True` because it counts on hassette sending a bool. The wire type allows any
-        # scalar, so a value that isn't a bool shows as unknown here rather than passing for "off".
+        # The wire type allows any scalar, so check for a real bool rather than reading `value is True`.
         if isinstance(declared.value, bool):
             return declared.value
         self.warn_once(
