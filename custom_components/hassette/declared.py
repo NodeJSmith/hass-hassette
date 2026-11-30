@@ -50,8 +50,8 @@ class HassetteDeclaredEntity(CoordinatorEntity[HassetteCoordinator]):
     """An entity one app instance declares, on that instance's device.
 
     Available only while hassette has released app startup and the instance is running and still declares
-    it, whether or not the instance is in hassette's current config: hassette takes commands for any
-    running instance it tracks.
+    it, whether or not the instance is in hassette's current config (hassette takes commands for any
+    running instance it tracks), and the app hasn't marked it unavailable.
     """
 
     _attr_has_entity_name = True
@@ -138,12 +138,10 @@ class HassetteDeclaredEntity(CoordinatorEntity[HassetteCoordinator]):
     @property
     def available(self) -> bool:
         instance = self.instance
-        return (
-            self.coordinator.app_list_trusted
-            and instance is not None
-            and instance.status == ResourceStatus.RUNNING
-            and self.declared is not None
-        )
+        if not self.coordinator.app_list_trusted or instance is None or instance.status != ResourceStatus.RUNNING:
+            return False
+        declared = find_entity(instance.entities or [], self.key, self.declared_platform)
+        return declared is not None and declared.available
 
     def warn_once(self, key: str, message: str) -> None:
         """Log a warning about this entity's declaration the first time ``key`` is seen."""

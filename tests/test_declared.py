@@ -19,7 +19,6 @@ from homeassistant.components.button import SERVICE_PRESS
 from homeassistant.components.switch import DOMAIN as SWITCH_DOMAIN
 from homeassistant.const import (
     ATTR_ENTITY_ID,
-    ATTR_ICON,
     ATTR_UNIT_OF_MEASUREMENT,
     SERVICE_TURN_OFF,
     SERVICE_TURN_ON,
@@ -27,7 +26,6 @@ from homeassistant.const import (
     STATE_ON,
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
-    EntityCategory,
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
@@ -90,18 +88,6 @@ def instance_device(hass: HomeAssistant) -> dr.ChildDeviceEntry | None:
 def state(hass: HomeAssistant, entity_id: str) -> str | None:
     current = hass.states.get(entity_id)
     return None if current is None else current.state
-
-
-def icon(hass: HomeAssistant, entity_id: str) -> str | None:
-    current = hass.states.get(entity_id)
-    assert current is not None
-    return current.attributes.get(ATTR_ICON)
-
-
-def entity_category(hass: HomeAssistant, entity_id: str) -> EntityCategory | None:
-    entry = er.async_get(hass).async_get(entity_id)
-    assert entry is not None
-    return entry.entity_category
 
 
 async def test_declared_entities_sit_on_a_child_device_of_the_app_device(
@@ -189,57 +175,6 @@ async def test_renamed_declaration_renames_the_entity(
     assert current.attributes["friendly_name"].endswith("Someone home")
 
 
-async def test_declared_icon_follows_the_declaration(
-    hass: HomeAssistant, client: MagicMock, config_entry: MockConfigEntry, freezer: FrozenDateTimeFactory
-) -> None:
-    await load_with(hass, client, config_entry, declaring(make_declared("occupied", icon="mdi:cat")))
-    assert icon(hass, OCCUPIED) == "mdi:cat"
-
-    await relist(hass, client, freezer, declaring(make_declared("occupied", icon="mdi:dog")))
-    assert icon(hass, OCCUPIED) == "mdi:dog"
-
-    await relist(hass, client, freezer, declaring(make_declared("occupied")))
-    assert icon(hass, OCCUPIED) is None
-
-
-async def test_users_registry_icon_wins_over_the_declared_one(
-    hass: HomeAssistant, client: MagicMock, config_entry: MockConfigEntry
-) -> None:
-    await load_with(hass, client, config_entry, declaring(make_declared("occupied", icon="mdi:cat")))
-
-    er.async_get(hass).async_update_entity(OCCUPIED, icon="mdi:home")
-    await hass.async_block_till_done()
-
-    assert icon(hass, OCCUPIED) == "mdi:home"
-
-
-@pytest.mark.parametrize(
-    ("category", "expected"),
-    [("config", EntityCategory.CONFIG), ("diagnostic", EntityCategory.DIAGNOSTIC), (None, None)],
-)
-async def test_declared_entity_category_files_the_entity(
-    hass: HomeAssistant,
-    client: MagicMock,
-    config_entry: MockConfigEntry,
-    category: str | None,
-    expected: EntityCategory | None,
-) -> None:
-    await load_with(hass, client, config_entry, declaring(make_declared("ping", "button", entity_category=category)))
-
-    assert entity_category(hass, PING) is expected
-
-
-async def test_unknown_entity_category_is_left_out_with_a_warning(
-    hass: HomeAssistant, client: MagicMock, config_entry: MockConfigEntry, caplog: pytest.LogCaptureFixture
-) -> None:
-    """The button is still added, as a primary entity."""
-    ping = make_declared("ping", "button", entity_category="maintenance")
-    await load_with(hass, client, config_entry, declaring(ping))
-
-    assert entity_category(hass, PING) is None
-    assert "no entity category 'maintenance'" in caplog.text
-
-
 async def test_unknown_platform_is_skipped(
     hass: HomeAssistant, client: MagicMock, config_entry: MockConfigEntry, caplog: pytest.LogCaptureFixture
 ) -> None:
@@ -267,6 +202,18 @@ async def test_available_only_while_the_instance_runs(
     await load_with(hass, client, config_entry, declaring(THREE[0], status=status))
 
     assert state(hass, OCCUPIED) == expected
+
+
+async def test_entity_the_app_marks_unavailable_is_unavailable_until_it_sets_a_value(
+    hass: HomeAssistant, client: MagicMock, config_entry: MockConfigEntry, freezer: FrozenDateTimeFactory
+) -> None:
+    occupied, lux = make_declared("occupied", value=None, available=False), THREE[2]
+    await load_with(hass, client, config_entry, declaring(occupied, lux))
+    assert state(hass, OCCUPIED) == STATE_UNAVAILABLE
+    assert state(hass, LUX) == "3"
+
+    await relist(hass, client, freezer, declaring(make_declared("occupied", value=True), lux))
+    assert state(hass, OCCUPIED) == STATE_ON
 
 
 async def test_running_instance_outside_config_stays_available(

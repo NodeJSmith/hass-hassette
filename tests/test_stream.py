@@ -155,6 +155,18 @@ async def test_pushed_value_reaches_the_entity(
     assert client.get_apps.await_count == polls
 
 
+async def test_pushed_unavailable_mark_reaches_the_entity(
+    hass: HomeAssistant, client: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    stream = await load(hass, client, config_entry, listing(declaring(lux(3))))
+
+    await stream.send(hass, entity_push(lux(None, available=False), revision=2))
+    assert state(hass, LUX) == STATE_UNAVAILABLE
+
+    await stream.send(hass, entity_push(lux(4), revision=3))
+    assert state(hass, LUX) == "4"
+
+
 async def test_pushes_do_not_postpone_the_poll(
     hass: HomeAssistant, client: MagicMock, config_entry: MockConfigEntry, freezer: FrozenDateTimeFactory
 ) -> None:
