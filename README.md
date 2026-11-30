@@ -131,11 +131,12 @@ hassette, so a dropped live connection stays down until something refreshes the 
 
 ### Entities your apps declare
 
-An app can declare its own buttons, switches and sensors with hassette's `self.integration`. Each app
-instance that declares any gets its own device, named after the instance (`living_room` shows as
-"Living room") and nested under the app's device, so Home Assistant names its entities with the app
-and instance in front, like `switch.motion_lights_living_room_occupied`. An entity id the app
-suggests is used when the entity is first created.
+An app can declare its own buttons, switches, sensors and binary sensors with hassette's
+`self.integration`. Each app instance that declares any gets its own device, named after the
+instance (`living_room` shows as "Living room") and nested under the app's device, so Home Assistant
+names its entities with the app and instance in front, like
+`switch.motion_lights_living_room_occupied`. An entity id the app suggests is used when the entity
+is first created.
 
 - The entities follow what the instance declares: a new declaration adds an entity as soon as the instance starts (or on the next poll), and
   one the running instance stops declaring is removed, as is the instance's device once it declares
@@ -143,6 +144,8 @@ suggests is used when the entity is first created.
 - They're available only while the instance is running. A stopped or failed instance keeps its
   entities, unavailable. The app can also mark a single entity unavailable, until it sets a value again.
 - A switch shows the state the app set. Turning it on or off asks the app to change it.
+- A binary sensor is on or off as the app set it. A value other than true or false shows as unknown,
+  with a warning in the log, rather than as off.
 - An icon the app declares is shown unless you set one for the entity in Home Assistant. An entity
   the app declares as `config` or `diagnostic` is listed under Configuration or Diagnostic on its
   device page; a change to that applies after the integration reloads.

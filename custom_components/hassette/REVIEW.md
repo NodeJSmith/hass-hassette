@@ -25,7 +25,7 @@ list that may be incomplete?
 
 ## Sibling Parity
 `switch.py`, `button.py` and `sensor.py` each build app entities through `add_app_entities` and
-declared entities through `add_declared_entities`. Does a new or changed platform go through them
+declared entities through `add_declared_entities`; `binary_sensor.py` adds only declared entities. Does a new or changed platform go through them
 too, or does it add entities on its own and miss the registry check that keeps a user-deleted entity
 from coming back? For declared entities, does the add rule still agree with `may_add_declared`, which
 the coordinator uses to register the parent app device first?
