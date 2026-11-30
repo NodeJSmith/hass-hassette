@@ -41,6 +41,7 @@ STATUS = SensorEntityDescription(
 )
 
 
+# dup-ignore-start: Home Assistant's platform entry point signature, the same in every platform module
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: HassetteConfigEntry,
@@ -49,6 +50,7 @@ async def async_setup_entry(
     """Add a status sensor for every hassette app, and each sensor an app instance declares."""
     add_app_entities(entry, async_add_entities, Platform.SENSOR, STATUS, HassetteStatusSensor)
     add_declared_entities(entry, async_add_entities, Platform.SENSOR, HassetteDeclaredSensor)
+    # dup-ignore-end
 
 
 class HassetteStatusSensor(HassetteAppEntity, SensorEntity):

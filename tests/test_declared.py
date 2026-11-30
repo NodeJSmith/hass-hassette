@@ -1,4 +1,4 @@
-"""Tests for the buttons, switches and sensors app instances declare, and their instance devices."""
+"""Tests for the entities app instances declare, and their instance devices. Binary sensors have their own file."""
 
 import logging
 from datetime import UTC, date, datetime

@@ -24,6 +24,7 @@ RUNNING = SwitchEntityDescription(
 )
 
 
+# dup-ignore-start: Home Assistant's platform entry point signature, the same in every platform module
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: HassetteConfigEntry,
@@ -32,6 +33,7 @@ async def async_setup_entry(
     """Add a running switch for every hassette app, and each switch an app instance declares."""
     add_app_entities(entry, async_add_entities, Platform.SWITCH, RUNNING, HassetteRunningSwitch)
     add_declared_entities(entry, async_add_entities, Platform.SWITCH, HassetteDeclaredSwitch)
+    # dup-ignore-end
 
 
 class HassetteRunningSwitch(HassetteControlEntity, SwitchEntity):
