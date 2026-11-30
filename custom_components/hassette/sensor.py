@@ -1,7 +1,6 @@
 """The status sensor on each hassette app's device, and the sensors app instances declare."""
 
 from datetime import date, datetime
-from enum import StrEnum
 from typing import Any
 
 from hassette_wire import AppStatus, UnknownValue
@@ -18,11 +17,10 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
-from homeassistant.util.enum import try_parse_enum
 
 from .const import ATTR_ERROR_MESSAGE, ATTR_SERVER_STATUS
 from .coordinator import HassetteConfigEntry
-from .declared import HA_OWNED_ATTRIBUTES, HassetteDeclaredEntity, add_declared_entities
+from .declared import HA_OWNED_ATTRIBUTES, HassetteDeclaredEntity, add_declared_entities, parse_declared_enum
 from .entity import HassetteAppEntity, add_app_entities
 from .errors import truncate_detail
 
@@ -116,14 +114,14 @@ class HassetteDeclaredSensor(HassetteDeclaredEntity, SensorEntity):
         declared = self.declared
         if declared is None or declared.device_class is None:
             return None
-        return parse_declared_class(self, SensorDeviceClass, "device", declared.device_class)
+        return parse_declared_enum(self, SensorDeviceClass, "device class", declared.device_class)
 
     @property
     def state_class(self) -> SensorStateClass | None:
         declared = self.declared
         if declared is None or declared.state_class is None:
             return None
-        return parse_declared_class(self, SensorStateClass, "state", declared.state_class)
+        return parse_declared_enum(self, SensorStateClass, "state class", declared.state_class)
 
     @property
     def options(self) -> list[str] | None:
@@ -142,17 +140,3 @@ def parse_date_value(raw: str, device_class: str) -> date | datetime | None:
         return date.fromisoformat(raw)
     except ValueError:
         return None
-
-
-def unknown_class(kind: str, value: str) -> str:
-    """The warning for a declared device or state class this version of Home Assistant doesn't have."""
-    return f"this Home Assistant has no {kind} class {value!r}; leaving it out"
-
-
-def parse_declared_class[E: StrEnum](
-    entity: HassetteDeclaredEntity, enum_cls: type[E], kind: str, value: str
-) -> E | None:
-    """Parse a declared device or state class, or warn once and return ``None`` when this HA doesn't have it."""
-    if (parsed := try_parse_enum(enum_cls, value)) is None:
-        entity.warn_once(f"{kind}_class:{value}", unknown_class(kind, value))
-    return parsed

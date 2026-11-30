@@ -145,7 +145,7 @@ suggests is used when the entity is first created.
 - A switch shows the state the app set. Turning it on or off asks the app to change it.
 - An icon the app declares is shown unless you set one for the entity in Home Assistant. An entity
   the app declares as `config` or `diagnostic` is listed under Configuration or Diagnostic on its
-  device page.
+  device page; a change to that applies after the integration reloads.
 - Attributes the app sets appear on the entity, except names Home Assistant sets itself, such as
   `device_class`, `icon`, `friendly_name`, or a sensor's `state_class` and `last_reset`. Those are
   left out with a warning in the log; declare the icon and the sensor's classes, unit and options instead.

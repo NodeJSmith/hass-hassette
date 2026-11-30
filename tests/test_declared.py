@@ -207,8 +207,8 @@ async def test_available_only_while_the_instance_runs(
 async def test_entity_the_app_marks_unavailable_is_unavailable_until_it_sets_a_value(
     hass: HomeAssistant, client: MagicMock, config_entry: MockConfigEntry, freezer: FrozenDateTimeFactory
 ) -> None:
-    occupied, lux = make_declared("occupied", value=None, available=False), THREE[2]
-    await load_with(hass, client, config_entry, declaring(occupied, lux))
+    lux = THREE[2]
+    await load_with(hass, client, config_entry, declaring(make_declared("occupied", value=None, available=False), lux))
     assert state(hass, OCCUPIED) == STATE_UNAVAILABLE
     assert state(hass, LUX) == "3"
 

@@ -6,6 +6,7 @@ child of the app's device), is available while that instance runs, and is identi
 
 import logging
 from collections.abc import Awaitable, Callable, Iterable
+from enum import StrEnum
 from typing import Any
 
 from hassette_wire import AppInstance, AppSummary, DeclaredEntity, ResourceStatus
@@ -84,6 +85,11 @@ class HassetteDeclaredEntity(CoordinatorEntity[HassetteCoordinator]):
         )
         # The problems with this entity's declaration already warned about, so each is logged once.
         self.warned_keys: set[str] = set()
+        # Home Assistant reads the category only when it adds the entity, so a later change applies on reload.
+        if declared.entity_category is not None:
+            self._attr_entity_category = parse_declared_enum(
+                self, EntityCategory, "entity category", declared.entity_category
+            )
 
     @property
     def instance(self) -> AppInstance | None:
@@ -107,23 +113,9 @@ class HassetteDeclaredEntity(CoordinatorEntity[HassetteCoordinator]):
 
     @property
     def icon(self) -> str | None:
-        """The declared icon as of the latest poll or push; an icon the user set in the entity registry wins."""
+        """The declared icon as of the latest poll or push. (Home Assistant shows a registry icon over it.)"""
         declared = self.declared
         return None if declared is None else declared.icon
-
-    @property
-    def entity_category(self) -> EntityCategory | None:
-        """The declared category, or ``None`` (with one warning) for one this Home Assistant doesn't have."""
-        declared = self.declared
-        if declared is None or declared.entity_category is None:
-            return None
-        category = try_parse_enum(EntityCategory, declared.entity_category)
-        if category is None:
-            self.warn_once(
-                f"entity_category:{declared.entity_category}",
-                f"this Home Assistant has no entity category {declared.entity_category!r}; leaving it out",
-            )
-        return category
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
@@ -140,7 +132,7 @@ class HassetteDeclaredEntity(CoordinatorEntity[HassetteCoordinator]):
         instance = self.instance
         if not self.coordinator.app_list_trusted or instance is None or instance.status != ResourceStatus.RUNNING:
             return False
-        declared = find_entity(instance.entities or [], self.key, self.declared_platform)
+        declared = self.declared
         return declared is not None and declared.available
 
     def warn_once(self, key: str, message: str) -> None:
@@ -154,6 +146,15 @@ class HassetteDeclaredEntity(CoordinatorEntity[HassetteCoordinator]):
     async def run_command(self, command: Awaitable[Any], what: str) -> None:
         """Await a command for this entity, sent through the polling client: hassette answers once it is dispatched."""
         await run_command(self.coordinator, command, what, self.entity_id)
+
+
+def parse_declared_enum[E: StrEnum](
+    entity: HassetteDeclaredEntity, enum_cls: type[E], kind: str, value: str
+) -> E | None:
+    """Parse a declared value of ``enum_cls`` (``kind`` names it), or warn once and return ``None`` when HA lacks it."""
+    if (parsed := try_parse_enum(enum_cls, value)) is None:
+        entity.warn_once(f"{kind}:{value}", f"this Home Assistant has no {kind} {value!r}; leaving it out")
+    return parsed
 
 
 def instance_device_name(instance_name: str) -> str:

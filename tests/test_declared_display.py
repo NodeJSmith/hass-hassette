@@ -38,17 +38,6 @@ async def test_declared_icon_follows_the_declaration(
     assert icon(hass, OCCUPIED) is None
 
 
-async def test_users_registry_icon_wins_over_the_declared_one(
-    hass: HomeAssistant, client: MagicMock, config_entry: MockConfigEntry
-) -> None:
-    await load_with(hass, client, config_entry, declaring(make_declared("occupied", icon="mdi:cat")))
-
-    er.async_get(hass).async_update_entity(OCCUPIED, icon="mdi:home")
-    await hass.async_block_till_done()
-
-    assert icon(hass, OCCUPIED) == "mdi:home"
-
-
 @pytest.mark.parametrize(
     ("category", "expected"),
     [("config", EntityCategory.CONFIG), ("diagnostic", EntityCategory.DIAGNOSTIC), (None, None)],
@@ -65,6 +54,20 @@ async def test_declared_entity_category_files_the_entity(
     assert entity_category(hass, PING) is expected
 
 
+async def test_category_is_set_when_the_entity_is_added(
+    hass: HomeAssistant, client: MagicMock, config_entry: MockConfigEntry, freezer: FrozenDateTimeFactory
+) -> None:
+    """Home Assistant reads the category only then, so a re-declaration's applies on the next reload."""
+    await load_with(hass, client, config_entry, declaring(make_declared("ping", "button", entity_category="config")))
+
+    await relist(hass, client, freezer, declaring(make_declared("ping", "button", entity_category="diagnostic")))
+    assert entity_category(hass, PING) is EntityCategory.CONFIG
+
+    await hass.config_entries.async_reload(config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert entity_category(hass, PING) is EntityCategory.DIAGNOSTIC
+
+
 async def test_unknown_entity_category_is_left_out_with_a_warning(
     hass: HomeAssistant, client: MagicMock, config_entry: MockConfigEntry, caplog: pytest.LogCaptureFixture
 ) -> None:
@@ -72,5 +75,6 @@ async def test_unknown_entity_category_is_left_out_with_a_warning(
     ping = make_declared("ping", "button", entity_category="maintenance")
     await load_with(hass, client, config_entry, declaring(ping))
 
+    assert hass.states.get(PING) is not None
     assert entity_category(hass, PING) is None
     assert "no entity category 'maintenance'" in caplog.text
