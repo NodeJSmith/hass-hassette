@@ -13,7 +13,7 @@ dev = [
 test = [
     # The hassio integration's own requirement, at the version its manifest pins for this HA (tests/test_manifest.py
     # checks). pytest-homeassistant doesn't install integration libraries, and the add-on discovery code imports hassio.
-    "aiohasupervisor==0.8.1",
+    "aiohasupervisor==0.11.0",
     "hassette-client==0.70.0",
     "pytest-cov>=7.0.0",
     "pytest-homeassistant==2026.11.3",
