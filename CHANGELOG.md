@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.1](https://github.com/NodeJSmith/hass-hassette/compare/v0.10.0...v0.10.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** update dependency hassette-client to v0.70.0 ([#104](https://github.com/NodeJSmith/hass-hassette/issues/104)) ([670a0a0](https://github.com/NodeJSmith/hass-hassette/commit/670a0a0967201aa56ee8c1e4c646e222a50c1d6f))
+
 ## [0.10.0](https://github.com/NodeJSmith/hass-hassette/compare/v0.9.0...v0.10.0) (2026-11-30)
 
 ### You Can Now Delete
