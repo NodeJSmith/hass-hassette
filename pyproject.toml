@@ -16,7 +16,7 @@ test = [
     "aiohasupervisor==0.8.1",
     "hassette-client==0.70.0",
     "pytest-cov>=7.0.0",
-    "pytest-homeassistant==2026.11.3",
+    "pytest-homeassistant==2026.12.1",
 ]
 
 [tool.uv]
