@@ -24,7 +24,7 @@ jobs:
                   persist-credentials: false
 
             - name: Install prek
-              uses: j178/prek-action@8a0e9d7b7d92cbc0139d6b1d1130aa3855ca9172 # v2
+              uses: j178/prek-action@5337cb91e0fa35a7ff31b9ca345126d8bbbcdf16 # v2
               with:
                   install-only: true
 
@@ -55,7 +55,7 @@ jobs:
             - run: uv sync --locked
 
             - name: Install prek
-              uses: j178/prek-action@8a0e9d7b7d92cbc0139d6b1d1130aa3855ca9172 # v2
+              uses: j178/prek-action@5337cb91e0fa35a7ff31b9ca345126d8bbbcdf16 # v2
               with:
                   install-only: true
 
