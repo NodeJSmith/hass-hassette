@@ -12,7 +12,6 @@ from .declared import HassetteDeclaredEntity, add_declared_entities, parse_decla
 PARALLEL_UPDATES = 0
 
 
-# dup-ignore-start: Home Assistant's platform entry point signature, the same in every platform module
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: HassetteConfigEntry,
@@ -20,7 +19,6 @@ async def async_setup_entry(
 ) -> None:
     """Add each binary sensor an app instance declares."""
     add_declared_entities(entry, async_add_entities, Platform.BINARY_SENSOR, HassetteDeclaredBinarySensor)
-    # dup-ignore-end
 
 
 class HassetteDeclaredBinarySensor(HassetteDeclaredEntity, BinarySensorEntity):

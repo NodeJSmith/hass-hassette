@@ -84,7 +84,7 @@ jobs:
                   # and the HEAD_SHA the gate diffs against describe the same tree.
                   ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
 
-            # mise installs the repo's pinned tools (Python, uv, Java for PMD CPD), so the gate task
+            # mise installs the repo's pinned tools (Python, uv), so the gate task
             # below runs the same way it does locally and in the pre-push hooks.
             - name: Install tools
               uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
@@ -105,8 +105,6 @@ jobs:
         timeout-minutes: 15
         permissions:
             contents: read
-            # `gh pr view` in the gate step reads the PR's labels.
-            pull-requests: read
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
@@ -115,8 +113,9 @@ jobs:
                   fetch-depth: 0
                   ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
 
-            # mise installs the repo's pinned tools (Python, uv, Java for PMD CPD), so the gate task
-            # below runs the same way it does locally and in the pre-push hooks.
+            # mise installs the repo's pinned tools (Python, uv), so the gate task below runs the
+            # same way it does locally and in the pre-push hooks. jscpd, which HSL104 runs, ships in
+            # the house-lint[duplicates] wheel, so neither Java nor Node is needed.
             - name: Install tools
               uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
 
@@ -125,17 +124,14 @@ jobs:
             - name: Check duplicate code (new-code gate)
               if: github.event_name == 'pull_request'
               env:
-                  PR_NUMBER: ${{ github.event.pull_request.number }}
-                  GH_TOKEN: ${{ github.token }}
                   BASE_SHA: ${{ github.event.pull_request.base.sha }}
-                  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-              run: mise run gates:duplicates "$BASE_SHA" "$HEAD_SHA"
+              run: mise run gates:duplicates "$BASE_SHA"
 
             - name: Report duplicate code backlog
               # Informational: the backlog is reported but the PR gate above is what blocks.
               if: github.event_name != 'pull_request'
               continue-on-error: true
-              run: uv run python tools/check_duplicate_code.py
+              run: uv run house-lint check --select HSL104
 
     security:
         runs-on: ubuntu-latest

@@ -6,7 +6,9 @@ requires-python = ">=3.14.2"
 
 [dependency-groups]
 dev = [
-    "house-lint>=0.2.0",
+    "house-lint[duplicates]>=0.7.0",
+    # house-lint 0.7.0 refuses any jscpd but 5.4.1; 5.4.3 breaks house-lint's own tests (house-lint#90), so hold the pin until that lands.
+    "jscpd==5.4.1",
     "pyright>=1.1.408",
     "ruff>=0.14.9",
 ]
@@ -39,6 +41,8 @@ addopts = "-p no:respx --cov=custom_components.hassette --cov-report=term-missin
 # HSL102 files over max_lines (excluded from the prek hook; growth is gated by
 #        tools/check_file_size_regressions.py)
 # HSL103 except-handler bindings that aren't named 'exc' or '*_exc'
+# HSL104 (duplicate code, jscpd) is not selected here: it is gated on new copies only by the
+#        pre-push `check-duplicate-code` hook and CI (mise run gates:duplicates)
 [tool.house-lint]
 include = ["custom_components", "tests", "tools"]
 select = ["HSL001", "HSL002", "HSL003", "HSL004", "HSL101", "HSL102", "HSL103"]
