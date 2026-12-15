@@ -22,7 +22,6 @@ RELOAD = ButtonEntityDescription(
 )
 
 
-# dup-ignore-start: Home Assistant's platform entry point signature, the same in every platform module
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: HassetteConfigEntry,
@@ -31,7 +30,6 @@ async def async_setup_entry(
     """Add a reload button for every hassette app, and each button an app instance declares."""
     add_app_entities(entry, async_add_entities, Platform.BUTTON, RELOAD, HassetteReloadButton)
     add_declared_entities(entry, async_add_entities, Platform.BUTTON, HassetteDeclaredButton)
-    # dup-ignore-end
 
 
 class HassetteReloadButton(HassetteControlEntity, ButtonEntity):

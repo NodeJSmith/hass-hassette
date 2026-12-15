@@ -99,7 +99,7 @@ stages = ["pre-push"]
 
 [[repos.hooks]]
 id = "check-duplicate-code"
-name = "Check for new 3+-way duplicate code (PMD CPD)"
+name = "Check for new 3+-way duplicate code (house-lint HSL104)"
 language = "system"
 entry = "mise run gates:duplicates"
 pass_filenames = false
