@@ -56,10 +56,14 @@ jobs:
               run: |
                   requirement=$(python3 -c 'import json; print(json.load(open("custom_components/hassette/manifest.json"))["requirements"][0])')
                   uv venv
-                  uv pip install "pytest-homeassistant==${FLOOR_PYTEST_HA}" "$requirement" pytest-cov
+                  # An HA release's package_constraints.txt also pins the integration libraries that pytest-homeassistant
+                  # pulls in unpinned. Without it, the floor HA gets today's versions of those and can break.
+                  uv pip install --no-deps "homeassistant==${FLOOR_PYTEST_HA}"
+                  constraints=$(find .venv -path '*/homeassistant/package_constraints.txt')
+                  uv pip install -c "$constraints" "pytest-homeassistant==${FLOOR_PYTEST_HA}" "$requirement" pytest-cov
                   # pytest-homeassistant doesn't install integration libraries; add hassio's, as this HA pins it.
                   uv run --no-sync python -c 'import json, pathlib, homeassistant; print("\n".join(json.loads((pathlib.Path(homeassistant.__file__).parent / "components/hassio/manifest.json").read_text())["requirements"]))' > hassio-requirements.txt
-                  uv pip install -r hassio-requirements.txt
+                  uv pip install -c "$constraints" -r hassio-requirements.txt
 
             - name: Check the floor matches hacs.json
               run: |
