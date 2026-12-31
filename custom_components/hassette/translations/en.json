@@ -120,7 +120,7 @@
       "message": "The hassette add-on announced a new connection; reloading with it."
     },
     "blocked_by_filter": {
-      "message": "hassette's --app filter excludes this app, so it can't be started here."
+      "message": "hassette was told to run only certain apps (only_apps or --app), and this isn't one of them, so it can't be started here."
     },
     "cannot_connect": {
       "message": "Failed to connect to hassette."
