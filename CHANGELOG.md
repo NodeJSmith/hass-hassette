@@ -2,21 +2,18 @@
 
 ## [0.11.0](https://github.com/NodeJSmith/hass-hassette/compare/v0.10.0...v0.11.0) (2026-12-31)
 
+### Breaking Changes
 
-### ⚠ BREAKING CHANGES
-
-* Update hassette to 0.73.0 or newer before updating this integration. With an older hassette, its apps are unavailable in Home Assistant and a repair asks you to upgrade.
+- **Requires hassette 0.73 or newer.** Update hassette to 0.73.0 first, then update this integration. The integration now uses hassette-client 0.73.0, which only works with the API hassette 0.73.0 introduced. With an older server, your hassette entities are unavailable and Home Assistant raises a repair until you upgrade it. (#129)
 
 ### Features
 
-* require hassette 0.73.0 and wait for busy apps ([#129](https://github.com/NodeJSmith/hass-hassette/issues/129)) ([2575029](https://github.com/NodeJSmith/hass-hassette/commit/2575029a22eff520c283d07ce0e557579bb47379))
-
+- **Starting, stopping or reloading an app while another is busy now waits instead of failing.** hassette 0.73 queues the action behind any app that is starting or stopping. Home Assistant waits up to 2 minutes for it, up from 45 seconds. If hassette takes longer than that, you get an error saying the outcome isn't known yet; the action can still go through, and the app's state updates when it does. (#129)
 
 ### Bug Fixes
 
-* **deps:** update dependency hassette-client to v0.70.0 ([#104](https://github.com/NodeJSmith/hass-hassette/issues/104)) ([670a0a0](https://github.com/NodeJSmith/hass-hassette/commit/670a0a0967201aa56ee8c1e4c646e222a50c1d6f))
-* **deps:** update dependency hassette-client to v0.71.0 ([#126](https://github.com/NodeJSmith/hass-hassette/issues/126)) ([de646cc](https://github.com/NodeJSmith/hass-hassette/commit/de646ccc4948fcb6850cbfb534d2116b0321d62f))
-* **deps:** update dependency hassette-client to v0.72.0 ([#127](https://github.com/NodeJSmith/hass-hassette/issues/127)) ([d4c852c](https://github.com/NodeJSmith/hass-hassette/commit/d4c852c331c0ce94d23e284bde5fe4393dd82d0f))
+- **Reloading a stopped app now tells you nothing happened.** Reload leaves a stopped app stopped, but the button press used to look like it had worked. It now shows an error with the reason. Turn on the app's switch to start it. An app that failed is still tried again, unless you had stopped it. (#129)
+- **The error for an app hassette was told not to run now names both causes.** It mentions the `only_apps` setting as well as the `--app` option. (#129)
 
 ## [0.10.0](https://github.com/NodeJSmith/hass-hassette/compare/v0.9.0...v0.10.0) (2026-11-30)
 
