@@ -2,20 +2,21 @@
 
 Each surface (config flow, coordinator poll, entity action) maps the client's exception classes
 through an ordered table: the first row whose class matches wins, so a subclass row must come before
-its base (``TelemetryUnavailableError`` before ``ServiceUnavailableError``). A case that needs a
+its base (``DatabaseUnavailableError`` before ``ServiceUnavailableError``). A case that needs a
 different Home Assistant exception type, or a check beyond the class, is a branch in the mapping
 function instead of a row. Every key is in ``translations/en.json``, which ``tests/test_translations.py`` checks.
 """
 
 import logging
+from collections.abc import Iterable
 
 from hassette_client import (
     ActionFailedError,
-    ActionInProgressError,
     AppBlockedError,
     AppNotFoundError,
     AuthenticationError,
     BootstrapNotReleasedError,
+    DatabaseUnavailableError,
     EntityNotDeclaredError,
     ForbiddenError,
     GatewayError,
@@ -29,10 +30,10 @@ from hassette_client import (
     RedirectError,
     ResponseValidationError,
     ServiceUnavailableError,
-    TelemetryUnavailableError,
     UnexpectedResponseError,
     UnsupportedServerVersionError,
 )
+from hassette_wire import InstanceOutcome
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.update_coordinator import UpdateFailed
 from yarl import URL
@@ -76,7 +77,7 @@ FORM_ERRORS: tuple[ErrorRow, ...] = (
 # Coordinator poll errors. A 401 is a branch, since it raises ConfigEntryAuthFailed to start reauth.
 POLL_ERRORS: tuple[ErrorRow, ...] = (
     (RedirectError, "redirected"),
-    (TelemetryUnavailableError, "telemetry_unavailable"),
+    (DatabaseUnavailableError, "database_unavailable"),
     (GatewayError, "cannot_connect"),
     (ServiceUnavailableError, "cannot_connect"),
     (HassetteConnectionError, "cannot_connect"),
@@ -92,7 +93,6 @@ ACTION_ERRORS: tuple[ErrorRow, ...] = (
     (RedirectError, "redirected"),
     (AuthenticationError, "invalid_auth"),
     (BootstrapNotReleasedError, "not_bootstrapped"),
-    (ActionInProgressError, "action_in_progress"),
     (InstanceNotRunningError, "instance_not_running"),
     (EntityNotDeclaredError, "entity_not_declared"),
     (NeedsRestartError, "needs_restart"),
@@ -196,6 +196,16 @@ def action_error(exc: HassetteClientError) -> HomeAssistantError:
         key = "unknown"
     return HomeAssistantError(
         translation_domain=DOMAIN, translation_key=key, translation_placeholders=placeholders_for(exc)
+    )
+
+
+def reload_left_stopped_error(outcomes: Iterable[InstanceOutcome]) -> HomeAssistantError:
+    """The error for a reload that hassette answered with success but that left every instance stopped."""
+    reasons = dict.fromkeys(outcome.reason for outcome in outcomes if outcome.reason)
+    return HomeAssistantError(
+        translation_domain=DOMAIN,
+        translation_key="reload_left_stopped",
+        translation_placeholders={"detail": truncate_detail("; ".join(reasons))},
     )
 
 

@@ -23,9 +23,10 @@ TOLERANCE_WINDOW: Final = SCAN_INTERVAL * 1.5
 # coalesces into about two polls and a toggled switch shows its new state within a second.
 ACTION_REFRESH_COOLDOWN: Final = 1.0
 
-# A start or reload answers only after the app's on_initialize() finishes. 45 s clears hassette's
-# worst-case reload (10 s shutdown + 20 s startup timeout) with margin; polling keeps the client default.
-ACTION_TIMEOUT: Final = 45.0
+# An action waits for any apps already starting or stopping, then answers once its own app has finished. An app's
+# instances start one after another, each with its own startup timeout (20 s by default), so 120 s covers typical
+# apps, not every one. The action still runs if this gives up. Polling keeps the client default.
+ACTION_TIMEOUT: Final = 120.0
 
 # No app_key can contain "-", so neither this identifier nor any "{app_key}-{key}" unique_id collides.
 SERVER_DEVICE_ID: Final = "-server"

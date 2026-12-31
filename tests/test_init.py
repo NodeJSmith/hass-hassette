@@ -45,7 +45,7 @@ async def test_setup_registers_devices(hass: HomeAssistant, loaded_entry: MockCo
     assert app is not None
     assert (hub.name, hub.sw_version, hub.configuration_url, hub.entry_type) == (
         "Hassette",
-        "0.66.0",
+        "0.73.0",
         URL,
         DeviceEntryType.SERVICE,
     )
@@ -62,7 +62,7 @@ async def test_setup_registers_devices(hass: HomeAssistant, loaded_entry: MockCo
 async def test_actions_get_their_own_longer_timeout(client: MagicMock, loaded_entry: MockConfigEntry) -> None:
     timeouts = [call.kwargs.get("request_timeout") for call in client.factory.call_args_list]
     assert timeouts == [None, ACTION_TIMEOUT]
-    assert ACTION_TIMEOUT == 45.0
+    assert ACTION_TIMEOUT == 120.0
     assert all(call.kwargs["token"] == TOKEN for call in client.factory.call_args_list)
 
 
@@ -117,7 +117,7 @@ async def test_too_old_server_raises_repair_until_upgraded(
     assert issue.translation_placeholders == {
         "server_version": "0.40.0",
         "api_schema_version": "0",
-        "min_api_schema_version": "7",
+        "min_api_schema_version": "8",
     }
 
     client.get_health.return_value = make_health()

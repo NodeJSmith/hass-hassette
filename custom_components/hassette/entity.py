@@ -2,10 +2,9 @@
 
 import logging
 from collections.abc import Awaitable, Callable, Iterable
-from typing import Any
 
 from hassette_client import HassetteClientError
-from hassette_wire import AppAction, AppStatus, AppSummary
+from hassette_wire import ActionResponse, AppAction, AppStatus, AppSummary
 from homeassistant.const import Platform
 from homeassistant.core import callback
 from homeassistant.helpers import device_registry as dr
@@ -63,24 +62,26 @@ class HassetteControlEntity(HassetteAppEntity):
         app = self.app
         return super().available and app is not None and app.status in CONTROLLABLE_STATUSES
 
-    async def run_action(self, action: AppAction) -> None:
-        """Send ``action`` for this app."""
-        await run_command(
+    async def run_action(self, action: AppAction) -> ActionResponse | None:
+        """Send ``action`` for this app and return hassette's answer, or ``None`` if it was unreadable."""
+        return await run_command(
             self.coordinator, self.coordinator.action_client.action(self.app_key, action), action, self.app_key
         )
 
 
-async def run_command(coordinator: HassetteCoordinator, command: Awaitable[Any], what: str, target: str) -> None:
+async def run_command[T](coordinator: HassetteCoordinator, command: Awaitable[T], what: str, target: str) -> T | None:
     """Await a command to hassette, then refresh whatever the outcome, since a failure may still have acted.
 
+    Returns hassette's answer, or ``None`` when the command ran but its answer was unreadable.
     ``what`` and ``target`` name the command and what it acted on, for the log.
     """
     try:
-        await command
+        return await command
     except HassetteClientError as exc:
         if not is_completed_action(exc):
             raise action_error(exc) from exc
         _LOGGER.warning("hassette ran %s on %s but its response was unreadable: %s", what, target, exc)
+        return None
     finally:
         await coordinator.async_request_refresh()
 

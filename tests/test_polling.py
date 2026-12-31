@@ -7,6 +7,7 @@ import pytest
 from freezegun.api import FrozenDateTimeFactory
 from hassette_client import (
     AuthenticationError,
+    DatabaseUnavailableError,
     ForbiddenError,
     GatewayError,
     HassetteClientError,
@@ -15,7 +16,6 @@ from hassette_client import (
     RedirectError,
     ResponseValidationError,
     ServiceUnavailableError,
-    TelemetryUnavailableError,
     UnexpectedResponseError,
 )
 from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
@@ -40,7 +40,7 @@ from .conftest import ENTRY_ID, SWITCH, VERSION_ISSUE, http_error, make_health, 
         HassetteTimeoutError("slow"),
         http_error(GatewayError, 504),
         http_error(ServiceUnavailableError, 503),
-        http_error(TelemetryUnavailableError, 503, code="telemetry_unavailable"),
+        http_error(DatabaseUnavailableError, 503, code="database_unavailable"),
     ],
 )
 async def test_one_transient_failure_is_tolerated(
@@ -124,12 +124,12 @@ async def test_downgrade_while_running_raises_repair(
 async def test_server_upgrade_updates_hub_version(
     hass: HomeAssistant, client: MagicMock, loaded_entry: MockConfigEntry, freezer: FrozenDateTimeFactory
 ) -> None:
-    client.get_health.return_value = make_health(version="0.67.0", api_schema_version=8)
+    client.get_health.return_value = make_health(version="0.74.0", api_schema_version=9)
     await poll(hass, freezer)
 
     hub = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, SERVER_DEVICE_ID), ENTRY_ID)
     assert hub is not None
-    assert hub.sw_version == "0.67.0"
+    assert hub.sw_version == "0.74.0"
     # A newer schema keeps working.
     assert hass.states.get(SWITCH).state == STATE_ON
 

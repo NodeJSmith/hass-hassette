@@ -50,8 +50,8 @@ def make_health(**overrides: Any) -> SystemStatusResponse:
         "uptime_seconds": 100.0,
         "entity_count": 10,
         "app_count": 2,
-        "version": "0.66.0",
-        "api_schema_version": 7,
+        "version": "0.73.0",
+        "api_schema_version": 8,
     }
     return SystemStatusResponse.model_validate(data | overrides, context=LENIENT_CONTEXT)
 

@@ -8,10 +8,10 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from .coordinator import HassetteConfigEntry
 from .declared import HassetteDeclaredEntity, add_declared_entities
 from .entity import HassetteControlEntity, add_app_entities
+from .errors import reload_left_stopped_error
 
-# No client-side limit: actions on different apps are independent, and hassette itself rejects a
-# second concurrent action on one app (action_in_progress). A declared entity's command returns as
-# soon as hassette dispatches it.
+# No client-side limit: hassette puts app actions in order itself, making each wait for apps that are already
+# starting or stopping. A declared entity's command returns as soon as hassette dispatches it.
 PARALLEL_UPDATES = 0
 
 RELOAD = ButtonEntityDescription(
@@ -33,11 +33,13 @@ async def async_setup_entry(
 
 
 class HassetteReloadButton(HassetteControlEntity, ButtonEntity):
-    """Reload the app: stop it, re-read its config, and start it again."""
+    """Reload the app: stop it and start it again. hassette leaves a stopped app stopped."""
 
     async def async_press(self) -> None:
-        """Reload the app."""
-        await self.run_action("reload")
+        """Reload the app, raising if hassette left every instance stopped."""
+        response = await self.run_action("reload")
+        if response is not None and response.outcomes and all(o.left_stopped for o in response.outcomes):
+            raise reload_left_stopped_error(response.outcomes)
 
 
 class HassetteDeclaredButton(HassetteDeclaredEntity, ButtonEntity):

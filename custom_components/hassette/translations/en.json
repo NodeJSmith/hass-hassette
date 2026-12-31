@@ -95,14 +95,14 @@
     "action_failed": {
       "message": "The app failed: {detail}"
     },
-    "action_in_progress": {
-      "message": "Another action on this app is still running. Try again when it finishes."
-    },
     "instance_not_running": {
       "message": "This app instance isn't running, so it can't take the command. Try again once it is running."
     },
     "entity_not_declared": {
       "message": "This app instance no longer declares this entity."
+    },
+    "reload_left_stopped": {
+      "message": "The app wasn't reloaded: {detail}"
     },
     "send_disconnected": {
       "message": "hassette isn't connected to Home Assistant, so the message wasn't delivered. Try again when it reconnects."
@@ -114,13 +114,13 @@
       "message": "Restart hassette before acting on this app: {detail}"
     },
     "action_timeout": {
-      "message": "hassette didn't confirm the action in time. It may still have run; the app's state updates on the next refresh."
+      "message": "hassette didn't confirm the action in time. It may have run already, or may still be running or waiting its turn. The app's state updates when it finishes."
     },
     "addon_refreshed": {
       "message": "The hassette add-on announced a new connection; reloading with it."
     },
     "blocked_by_filter": {
-      "message": "hassette's --app filter excludes this app, so it can't be started here."
+      "message": "hassette was told to run only certain apps (only_apps or --app), and this isn't one of them, so it can't be started here."
     },
     "cannot_connect": {
       "message": "Failed to connect to hassette."
@@ -149,8 +149,8 @@
     "redirected": {
       "message": "hassette's API redirected to {location}. If that is a login page, add a bypass for /api/ to the proxy in front of hassette."
     },
-    "telemetry_unavailable": {
-      "message": "hassette couldn't read its telemetry database, so it can't list apps."
+    "database_unavailable": {
+      "message": "hassette couldn't read its database, so it can't list apps."
     },
     "timeout_connect": {
       "message": "Timed out connecting to hassette."
