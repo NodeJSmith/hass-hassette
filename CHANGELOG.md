@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.11.0](https://github.com/NodeJSmith/hass-hassette/compare/v0.10.0...v0.11.0) (2026-12-31)
+
+
+### ⚠ BREAKING CHANGES
+
+* Update hassette to 0.73.0 or newer before updating this integration. With an older hassette, its apps are unavailable in Home Assistant and a repair asks you to upgrade.
+
+### Features
+
+* require hassette 0.73.0 and wait for busy apps ([#129](https://github.com/NodeJSmith/hass-hassette/issues/129)) ([2575029](https://github.com/NodeJSmith/hass-hassette/commit/2575029a22eff520c283d07ce0e557579bb47379))
+
+
+### Bug Fixes
+
+* **deps:** update dependency hassette-client to v0.70.0 ([#104](https://github.com/NodeJSmith/hass-hassette/issues/104)) ([670a0a0](https://github.com/NodeJSmith/hass-hassette/commit/670a0a0967201aa56ee8c1e4c646e222a50c1d6f))
+* **deps:** update dependency hassette-client to v0.71.0 ([#126](https://github.com/NodeJSmith/hass-hassette/issues/126)) ([de646cc](https://github.com/NodeJSmith/hass-hassette/commit/de646ccc4948fcb6850cbfb534d2116b0321d62f))
+* **deps:** update dependency hassette-client to v0.72.0 ([#127](https://github.com/NodeJSmith/hass-hassette/issues/127)) ([d4c852c](https://github.com/NodeJSmith/hass-hassette/commit/d4c852c331c0ce94d23e284bde5fe4393dd82d0f))
+
 ## [0.10.0](https://github.com/NodeJSmith/hass-hassette/compare/v0.9.0...v0.10.0) (2026-11-30)
 
 ### You Can Now Delete
