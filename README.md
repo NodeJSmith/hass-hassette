@@ -7,7 +7,7 @@ device with three entities:
 | Entity | Example | What it does |
 |---|---|---|
 | Switch | `switch.motion_lights` | On while the app runs. Turn it off to stop the app, on to start it. |
-| Reload button | `button.motion_lights_reload` | Stops the app, re-reads its config, and starts it again. |
+| Reload button | `button.motion_lights_reload` | Stops the app and starts it again. A stopped app stays stopped; a failed one is tried again. |
 | Status sensor | `sensor.motion_lights_status` | The app's lifecycle status (below). |
 
 All app devices sit under a **Hassette** hub device, which shows the server's version and links to
@@ -17,7 +17,7 @@ hassette's web UI. Each app device's **Visit** link opens that app's page in has
 
 - Home Assistant 2026.11.0 or newer
 - Home Assistant's built-in **Marketplace** or [HACS](https://hacs.xyz)
-- A hassette server that Home Assistant can reach over HTTP. hassette 0.66 or newer: an older hassette
+- A hassette server that Home Assistant can reach over HTTP. hassette 0.73 or newer: an older hassette
   serves an API this integration can't use, and Home Assistant raises a repair telling you to upgrade.
 
 ## Install
@@ -95,7 +95,7 @@ device and its entities are tied to the app's key in hassette's config (`app_key
 | `degraded` | Some instances run and at least one has failed. |
 | `failed` | Every instance has failed. The `error_message` attribute holds the error. |
 | `stopped` | The app isn't running: never started, or stopped. |
-| `disabled` | The app is disabled in hassette's config. |
+| `disabled` | The app is disabled in hassette's config, and none of its instances is running. |
 | `blocked` | hassette prevented the app from starting, for example with its `--app` filter. |
 | `unknown` | hassette reported a status newer than this integration knows. The raw value is in the `server_status` attribute. Update the integration. |
 
@@ -109,9 +109,12 @@ The switch is on for `running` and `degraded`, and off for `stopped` and `failed
 reload button are unavailable while the app is `disabled`, `blocked` or `unknown`, since hassette can't
 start them from here, and while it is `starting` or `stopping`.
 
-A start or reload waits for the app to finish initializing, up to 45 seconds. If hassette doesn't
-answer in time, Home Assistant reports that the outcome is unknown, and the app's real state shows up
-on the next refresh.
+Reloading an app that was stopped or never started doesn't start it, and Home Assistant shows an error
+saying so. Turn on the switch to start it. A failed app is tried again, unless you had stopped it.
+
+A start, stop or reload first waits its turn behind any app that is starting or stopping, then for its
+own app to finish, up to 2 minutes in all. If hassette doesn't answer in time, Home Assistant reports that the
+outcome is unknown. The action can still go through, and the app's real state shows up on a later refresh.
 
 ### Updates
 
@@ -184,7 +187,7 @@ tap_action:
 
 hassette receives it as a `hassette_message` event, on the topic `hass.event.hassette_message`, with
 the data `{"name": ..., "data": ...}`. An app subscribes to a message by its name and gets the inner
-`data` as a typed object. This needs hassette 0.65.0 or later:
+`data` as a typed object:
 
 ```python
 from dataclasses import dataclass

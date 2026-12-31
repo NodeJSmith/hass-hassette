@@ -8,7 +8,6 @@ import pytest
 from freezegun.api import FrozenDateTimeFactory
 from hassette_client import (
     ActionFailedError,
-    ActionInProgressError,
     AppBlockedError,
     AppNotFoundError,
     AuthenticationError,
@@ -26,6 +25,7 @@ from hassette_client import (
     ServiceUnavailableError,
     UnexpectedResponseError,
 )
+from hassette_wire import ActionResponse, InstanceOutcome
 from homeassistant.components.button import DOMAIN as BUTTON_DOMAIN
 from homeassistant.components.button import SERVICE_PRESS
 from homeassistant.components.switch import DOMAIN as SWITCH_DOMAIN
@@ -50,6 +50,10 @@ from .conftest import SWITCH, http_error, make_app, make_apps
 BUTTON = "button.motion_lights_reload"
 SENSOR = "sensor.motion_lights_status"
 
+# hassette's own reasons for an instance a reload left stopped.
+STOPPED_BY_HAND = "it was stopped on purpose, so start it to run it again"
+NOT_RUNNING = "it wasn't running, so start it to run it"
+
 ACTION_ERRORS: list[tuple[Exception, type[HomeAssistantError], str]] = [
     (http_error(AuthenticationError, 401), HomeAssistantError, "invalid_auth"),
     (HassetteConnectionError("refused"), HomeAssistantError, "cannot_connect"),
@@ -61,7 +65,6 @@ ACTION_ERRORS: list[tuple[Exception, type[HomeAssistantError], str]] = [
     (http_error(AppNotFoundError, 404, code="app_not_found"), ServiceValidationError, "not_found"),
     (http_error(InvalidAppKeyError, 400, code="invalid_app_key"), ServiceValidationError, "not_found"),
     (http_error(AppBlockedError, 409, code="app_blocked"), ServiceValidationError, "blocked_by_filter"),
-    (http_error(ActionInProgressError, 409, code="action_in_progress"), HomeAssistantError, "action_in_progress"),
     (http_error(NeedsRestartError, 409, code="needs_restart"), HomeAssistantError, "needs_restart"),
     (http_error(ConflictError, 409), HomeAssistantError, "unknown"),
     (http_error(BootstrapNotReleasedError, 409, code="bootstrap_not_released"), HomeAssistantError, "not_bootstrapped"),
@@ -210,6 +213,59 @@ async def test_action_errors(
     assert type(caught.value) is raised
     assert caught.value.translation_key == key
     assert client.get_apps.await_count == polls + 1
+
+
+def reload_response(*reasons: str | None) -> ActionResponse:
+    """A reload's answer with one instance per argument: the reason it was left stopped, or ``None`` if it restarted."""
+    return ActionResponse(
+        app_key="motion_lights",
+        action="reload",
+        instance_name=None,
+        outcomes=[
+            InstanceOutcome(
+                instance_name=f"room_{index}",
+                result="succeeded",
+                reason=reason,
+                needs_restart=False,
+                left_stopped=reason is not None,
+            )
+            for index, reason in enumerate(reasons)
+        ],
+    )
+
+
+@pytest.mark.parametrize(
+    ("reasons", "detail"),
+    [
+        ([STOPPED_BY_HAND], STOPPED_BY_HAND),
+        ([NOT_RUNNING, NOT_RUNNING], NOT_RUNNING),
+        ([STOPPED_BY_HAND, NOT_RUNNING], f"{STOPPED_BY_HAND}; {NOT_RUNNING}"),
+    ],
+)
+async def test_reload_that_leaves_every_instance_stopped_says_so(
+    hass: HomeAssistant, client: MagicMock, loaded_entry: MockConfigEntry, reasons: list[str], detail: str
+) -> None:
+    client.action_client.action.side_effect = None
+    client.action_client.action.return_value = reload_response(*reasons)
+    polls = client.get_apps.await_count
+
+    with pytest.raises(HomeAssistantError) as caught:
+        await hass.services.async_call(BUTTON_DOMAIN, SERVICE_PRESS, {ATTR_ENTITY_ID: BUTTON}, blocking=True)
+
+    assert caught.value.translation_key == "reload_left_stopped"
+    assert caught.value.translation_placeholders == {"detail": detail}
+    assert client.get_apps.await_count == polls + 1
+
+
+async def test_reload_that_restarts_any_instance_succeeds(
+    hass: HomeAssistant, client: MagicMock, loaded_entry: MockConfigEntry
+) -> None:
+    client.action_client.action.side_effect = None
+    client.action_client.action.return_value = reload_response(None, STOPPED_BY_HAND)
+
+    await hass.services.async_call(BUTTON_DOMAIN, SERVICE_PRESS, {ATTR_ENTITY_ID: BUTTON}, blocking=True)
+
+    client.action_client.action.assert_awaited_once_with("motion_lights", "reload")
 
 
 async def test_failed_action_shows_truncated_detail(

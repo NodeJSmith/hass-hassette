@@ -12,9 +12,8 @@ from .coordinator import HassetteConfigEntry
 from .declared import HassetteDeclaredEntity, add_declared_entities
 from .entity import HassetteControlEntity, add_app_entities
 
-# No client-side limit: actions on different apps are independent, and hassette itself rejects a
-# second concurrent action on one app (action_in_progress). A declared entity's command returns as
-# soon as hassette dispatches it.
+# No client-side limit: hassette puts app actions in order itself, making each wait for apps that are already
+# starting or stopping. A declared entity's command returns as soon as hassette dispatches it.
 PARALLEL_UPDATES = 0
 
 ON_STATUSES = frozenset({AppStatus.RUNNING, AppStatus.DEGRADED})

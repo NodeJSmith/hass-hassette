@@ -34,8 +34,8 @@ async def test_diagnostics_redact_the_token_and_report_the_stream(
     assert diagnostics["stream"]["last_error"] is None
     assert diagnostics["coordinator"]["last_success"] is not None
     assert diagnostics["coordinator"]["bootstrap_released"] is True
-    assert diagnostics["coordinator"]["server_version"] == "0.66.0"
-    assert diagnostics["coordinator"]["api_schema_version"] == 7
+    assert diagnostics["coordinator"]["server_version"] == "0.73.0"
+    assert diagnostics["coordinator"]["api_schema_version"] == 8
     assert diagnostics["coordinator"]["boot_id"] == "boot-1"
     assert diagnostics["coordinator"]["entity_revision"] == 1
     assert diagnostics["coordinator"]["pushed_revisions"] == {"motion_lights/living_room/lux/sensor": 2}

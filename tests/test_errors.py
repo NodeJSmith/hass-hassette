@@ -3,6 +3,7 @@
 import pytest
 from hassette_client import (
     AuthenticationError,
+    DatabaseUnavailableError,
     ForbiddenError,
     GatewayError,
     HassetteClientError,
@@ -12,7 +13,6 @@ from hassette_client import (
     RedirectError,
     ResponseValidationError,
     ServiceUnavailableError,
-    TelemetryUnavailableError,
 )
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import UpdateFailed
@@ -29,7 +29,7 @@ from .conftest import http_error
         (HassetteTimeoutError("slow"), "timeout_connect"),
         (http_error(GatewayError, 502), "cannot_connect"),
         (http_error(ServiceUnavailableError, 503), "cannot_connect"),
-        (http_error(TelemetryUnavailableError, 503, code="telemetry_unavailable"), "telemetry_unavailable"),
+        (http_error(DatabaseUnavailableError, 503, code="database_unavailable"), "database_unavailable"),
         (http_error(ForbiddenError, 403), "forbidden"),
         (http_error(RedirectError, 307, location="https://hassette.local/api/apps"), "redirected"),
         (ResponseValidationError(model="AppListResponse", endpoint="GET /api/apps", problems=[]), "invalid_response"),

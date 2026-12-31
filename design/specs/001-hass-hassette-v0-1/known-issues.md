@@ -4,7 +4,7 @@ Real issues found while building this feature and intentionally left unfixed.
 
 ## KI-001: Use hassette-client's `ActionInProgressError` once it is released
 
-Status: open
+Status: closed. hassette 0.73.0 makes actions wait their turn instead of refusing a busy app, so the error and its class are gone.
 Recorded: 2026-10-08 (feat/v0.1-integration)
 Source: other
 Reason not fixed now: blocked
