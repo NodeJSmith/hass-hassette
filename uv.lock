@@ -54,16 +54,16 @@ wheels = [
 
 [[package]]
 name = "aiohasupervisor"
-version = "0.11.0"
+version = "0.12.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
     { name = "mashumaro" },
     { name = "orjson" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/8b/8c/9bf8847aa67e08fc89a570abf19895eac89d2bb66ac47924ba7526caf33b/aiohasupervisor-0.11.0.tar.gz", hash = "sha256:e53651e335c2a016aef53b633958415ecc60861b0a1464a756d20c891fa398f3", size = 75426, upload-time = "2026-11-10T18:34:03.117Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/2e/e6/9a8d6bd02f2dca797278d20c97c8e7ca4cb0087139c7cb0ea22203471911/aiohasupervisor-0.12.0.tar.gz", hash = "sha256:a050efe509c6f6a0d9d4948355e767756f62c12f5a340fa04abe9836ac5e181f", size = 76557, upload-time = "2026-12-29T14:46:50.303Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f9/da/6f2e383e39b4c7166a3a42fe76209dc44f9e885f31bb167815647293ebce/aiohasupervisor-0.11.0-py3-none-any.whl", hash = "sha256:7afdfe309f3a1204aee450160845dc79cbc145ad40a976c76b153adf60e00b44", size = 56242, upload-time = "2026-11-10T18:34:01.42Z" },
+    { url = "https://files.pythonhosted.org/packages/23/0b/a98ec892888b52cac72c2e61fc4b7e403252bbe723c8e92ad53be1559f6a/aiohasupervisor-0.12.0-py3-none-any.whl", hash = "sha256:6eeec1c9bfaa7df39795643ccffc4099b970af63e29e5600990fa9982d654bfe", size = 57005, upload-time = "2026-12-29T14:46:49.088Z" },
 ]
 
 [[package]]
@@ -1190,7 +1190,7 @@ dev = [
     { name = "ruff", specifier = ">=0.14.9" },
 ]
 test = [
-    { name = "aiohasupervisor", specifier = "==0.11.0" },
+    { name = "aiohasupervisor", specifier = "==0.12.0" },
     { name = "hassette-client", specifier = "==0.73.0" },
     { name = "pytest-cov", specifier = ">=7.0.0" },
     { name = "pytest-homeassistant", specifier = "==2026.12.3" },
